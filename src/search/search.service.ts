@@ -68,6 +68,7 @@ export class SearchService {
    * the client selected: the country code is resolved to its Country id and
    * the catalog is filtered to that market + language. The same path serves web
    * and mobile, authenticated or guest — the seller id only excludes own items.
+   * A language with no matches there falls back to the country's other ones.
    */
   private async searchViaEngine({
     input,
@@ -91,12 +92,16 @@ export class SearchService {
     // Market scope comes straight from the client's country code (ISO → id).
     const country = await this.resolveCountryIdFromCode(countryCode);
 
-    const { items, found, facets } = await this.engine.search({
-      input,
+    const scope = { input, country, excludeSellerId };
+    let result = await this.engine.search({
+      ...scope,
       language: languageFilter(language),
-      country,
-      excludeSellerId,
     });
+    // Reading in English in Chile finds nothing: show what Chile has, as it is.
+    if (result.found === 0 && country !== undefined) {
+      result = await this.engine.search(scope);
+    }
+    const { items, found, facets } = result;
 
     const totalPages = Math.ceil(found / pageSize);
     const searchId = await this.logSearch(

@@ -26,8 +26,9 @@ PostgreSQL via Prisma.
 > - When you search, the assistant flips through the card catalog — not the warehouse —
 >   so it answers in a few milliseconds, **even if you spell it wrong** ("bicicleta" vs
 >   "bicecleta" still works).
-> - The assistant only shows you cards for **your country and your language**, and never
->   shows you your *own* items for sale.
+> - The assistant only shows you cards for **your country and your language** — or, when
+>   there are none in your language, your country's in any other — and never shows you your
+>   *own* items for sale.
 > - Every question you ask is quietly written in a **notebook (PostgreSQL analytics
 >   tables)** so Ekoru learns what's popular and what's trending.
 >

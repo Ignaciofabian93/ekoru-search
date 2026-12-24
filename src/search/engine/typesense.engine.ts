@@ -187,7 +187,7 @@ export class TypesenseSearchEngine implements SearchEngine {
     // same collection; the language clause is what picks the right slice. An
     // unresolved country (unknown code) is omitted so results span countries
     // rather than silently return nothing.
-    clauses.push(`language:=${this.quote(language)}`);
+    if (language) clauses.push(`language:=${this.quote(language)}`);
     if (country != null) clauses.push(`country:=${country}`);
 
     if (excludeSellerId) {

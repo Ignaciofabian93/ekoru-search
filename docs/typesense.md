@@ -144,7 +144,7 @@ flowchart TB
 
 | Clause | When | Example |
 |--------|------|---------|
-| `language:=<lang>` | **always** | `language:=es` |
+| `language:=<lang>` | first attempt; left out when it found nothing in the country | `language:=es` |
 | `country:=<id>` | when the country code resolved | `country:=2` |
 | `sellerId:!=<caller>` | authenticated caller | `sellerId:!=abc` |
 | `type:[PRODUCT,STORE_PRODUCT]` / `type:=SERVICE` | `input.type` is `PRODUCTS` / `SERVICES` | — |
@@ -158,7 +158,7 @@ String values (language, sellerId, category, tags) are wrapped in **backticks** 
 `quote()` before being placed in the clause, so special characters are safe — e.g. the
 `language` clause is really `` language:=`es` ``.
 
-> **Note:** `language` is always applied, but `country` is **omitted** if the client's
+> **Note:** `language` is applied first, but `country` is **omitted** if the client's
 > country code didn't resolve to an id — in that case results span all countries rather
 > than silently returning nothing. See
 > [search-flow.md](search-flow.md#country--language-scoping).

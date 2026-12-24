@@ -101,6 +101,8 @@ flowchart TB
 - **`language`** — `languageFilter()` lowercases the enum (`EN → 'en'`). Applied on
   **every** query as `language:=<lang>`. If a client somehow omits it, the code defaults to
   `es`, but the GraphQL arg is non‑null so clients always send it.
+  - If that language has **no match** in the country, the search runs once more without
+    this clause, so someone reading in English in Chile still finds what Chile sells.
 - **`country`** — `resolveCountryIdFromCode()` runs
   `SELECT id FROM "Country" WHERE code = <upper(code)>` to turn the ISO code into the
   numeric `Country.id` that documents are indexed with.

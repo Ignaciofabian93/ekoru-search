@@ -167,6 +167,40 @@ describe('SearchService', () => {
       );
     });
 
+    it("shows the country's listings in any language when the selected one has none", async () => {
+      mockPrismaService.$queryRaw.mockResolvedValueOnce([{ id: 1 }]);
+      mockSearchEngine.search
+        .mockResolvedValueOnce({ items: [], found: 0 })
+        .mockResolvedValueOnce({ items: [{ id: 4 }], found: 1 });
+
+      const result = await service.search({
+        input: baseInput,
+        language: Language.EN,
+        countryCode: 'CL',
+      });
+
+      expect(mockSearchEngine.search.mock.calls.map(([p]) => p)).toEqual([
+        { input: baseInput, country: 1, language: 'en' },
+        { input: baseInput, country: 1 },
+      ]);
+      expect(result.pageInfo.totalItems).toBe(1);
+    });
+
+    it('stays in the selected language when it has matches, or without a country', async () => {
+      mockPrismaService.$queryRaw.mockResolvedValueOnce([{ id: 1 }]);
+      mockSearchEngine.search.mockResolvedValueOnce({ items: [], found: 3 });
+      await service.search({
+        input: baseInput,
+        language: Language.EN,
+        countryCode: 'CL',
+      });
+      expect(mockSearchEngine.search).toHaveBeenCalledTimes(1);
+
+      mockSearchEngine.search.mockResolvedValueOnce({ items: [], found: 0 });
+      await service.search({ input: baseInput, language: Language.EN });
+      expect(mockSearchEngine.search).toHaveBeenCalledTimes(2);
+    });
+
     it("excludes the caller's own listings without changing the country scope", async () => {
       mockSearchEngine.search.mockResolvedValue({ items: [], found: 0 });
       mockPrismaService.searchLog.create.mockResolvedValue({ id: 3 });

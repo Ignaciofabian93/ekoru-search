@@ -69,6 +69,11 @@ describe('TypesenseSearchEngine', () => {
     expect(lastFilter()).toContain('language:=`fr`');
   });
 
+  it('searches every language when none is given', async () => {
+    await engine.search({ input: { query: 'x' } as SearchInput, country: 1 });
+    expect(lastFilter()).toBe('country:=1');
+  });
+
   it("scopes to the searcher's country when provided", async () => {
     await run({}, { country: 2 });
     expect(lastFilter()).toContain('country:=2');
